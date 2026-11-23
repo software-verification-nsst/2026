@@ -106,4 +106,4 @@ websites:
 | 9 | 17 Nov | Separation Logic: Introduction | [Lecture 9 (slides)](lecture9.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
 | 9 | 17 Nov, 19 Nov | Support class for Handout 2 |  |  |
 | 10 | 24 Nov | Separation Logic: Data Structures | [Lecture 10 (slides)](lecture10.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
-| 10 | 24 Nov, 26 Nov | Exercises on Data Structures in Separation Logic |  | [Lab 10 (.pdf)](lab10/lab10.pdf) |
+| 10 | 24 Nov, 26 Nov | Exercises on Data Structures in Separation Logic |  | [Lab 10 (.pdf)](lab10/lab10.pdf) <br> [Extra Exercise on Data Structures (2023-2024 Handout 3)](lab10/cvs_2324_handout3.pdf) <br> [Queue Data Structure](lab10/Queue.java) |
