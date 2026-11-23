@@ -1,0 +1,132 @@
+module Set
+  use set.Fset
+
+  (* private = ghost + private *)
+  type t = abstract {
+    mutable view : fset int;
+  }
+
+  val create () : t
+    ensures { result.view = empty }
+
+  val insert (x: int) (t: t) : unit
+    writes  { t }
+    ensures { t.view = add x (old t.view) }
+
+  val function is_empty (t: t) : bool
+    ensures { result <-> t.view = empty }
+
+  predicate is_min (x: int) (t: t)
+
+  val remove_min (t: t) : int
+    requires { not is_empty t }
+    writes   { t }
+    ensures  { is_min result (old t) }
+    ensures  { t.view = remove result (old t.view) }
+
+end
+
+module BST : Set
+  use int.Int
+  use set.Fset
+
+  type tree 'a = Leaf | Node (tree 'a) 'a (tree 'a)
+
+  function occ (x: 'a) (t: tree 'a) : int
+  = match t with
+    | Leaf -> 0
+    | Node l y r -> occ x l + occ x r + (if x = y then 1 else 0)
+    end
+
+  let rec lemma occ_nonneg (x: 'a) (t: tree 'a) : unit
+    ensures { occ x t >= 0 }
+    variant { t }
+  = match t with
+    | Leaf -> ()
+    | Node l _ r -> occ_nonneg x l; occ_nonneg x r
+    end
+
+  predicate mem (x: 'a) (t: tree 'a)
+  = occ x t > 0
+
+  predicate bin_search_tree (t: tree int)
+  = match t with
+    | Leaf -> true
+    | Node l x r ->
+        bin_search_tree l /\ bin_search_tree r
+     /\ (forall y. mem y l -> y < x)
+     /\ (forall y. mem y r -> y > x)
+    end
+
+  type t = {
+          mutable data: tree int;
+    ghost mutable view: fset int;
+  } invariant { bin_search_tree data }
+    invariant { forall x. mem x data <-> Fset.mem x view }
+    by { data = Leaf; view = empty }
+
+  let create () : t
+    ensures { result.view == empty }
+  = { data = Leaf; view = empty }
+
+  let rec insert_aux (x: int) (t: tree int) : tree int
+    requires { bin_search_tree t }
+    ensures  { forall y. y <> x -> occ y t = occ y result }
+    ensures  { mem x result }
+    ensures  { bin_search_tree result }
+    variant  { t }
+  = match t with
+    | Leaf -> Node Leaf x Leaf
+    | Node l v r ->
+        if v = x then t
+        else if x < v then Node (insert_aux x l) v r
+        else Node l v (insert_aux x r)
+    end
+
+  let insert (x: int) (t: t) : unit
+    ensures { t.view == add x (old t.view) }
+  = t.data <- insert_aux x t.data;
+    t.view <- add x t.view
+
+  let function is_empty (t: t) : bool
+    ensures { result <-> t.view == empty }
+  = match t.data with
+    | Leaf -> true
+    | _ -> false
+    end
+
+  predicate is_min_tree (x: int) (t: tree int)
+  = mem x t /\
+    forall y. mem y t -> x <= y
+
+  predicate is_min (x: int) (t: t)
+  = is_min_tree x t.data
+
+  let rec remove_min_aux (t: tree int) : (rt: tree int, m: int)
+    requires { t <> Leaf }
+    requires { bin_search_tree t }
+    ensures  { bin_search_tree rt }
+    ensures  { is_min_tree m t }
+    ensures  { not mem m rt }
+    ensures  { forall y. y <> m -> occ y t = occ y rt }
+    variant  { t }
+  = match t with
+    | Leaf -> absurd
+    | Node l v r ->
+        match l with
+        | Leaf -> (r, v)
+        | _ -> let (ll, m) = remove_min_aux l in
+            Node ll v r, m
+        end
+    end
+
+  let remove_min (t: t) : int
+    requires { not is_empty t }
+    ensures  { is_min result (old t) }
+    ensures  { t.view == remove result (old t.view) }
+  = let rt, m = remove_min_aux t.data in
+    t.data <- rt;
+    t.view <- remove m t.view;
+    m
+
+end
