@@ -105,3 +105,5 @@ websites:
 | 8 | 10 Nov, 12 Nov | Exercises on ADTs and Typestates |  | [Lab 8 (.pdf)](lab8/lab8.pdf) <br> [Why3 file (.mlw)](lab8/lab8.mlw) <!-- <br> [Solutions (.zip)](lab6/lab6_solutions.zip) --> |
 | 9 | 17 Nov | Separation Logic: Introduction | [Lecture 9 (slides)](lecture9.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
 | 9 | 17 Nov, 19 Nov | Support class for Handout 2 |  |  |
+| 10 | 24 Nov | Separation Logic: Data Structures | [Lecture 10 (slides)](lecture10.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
+| 10 | 24 Nov, 26 Nov | Exercises on Data Structures in Separation Logic |  | [Lab 10 (.pdf)](lab10/lab10.pdf) |
