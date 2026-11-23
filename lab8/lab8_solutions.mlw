@@ -1,0 +1,84 @@
+module EphemeralQueue
+
+  use int.Int
+  use list.List, list.Reverse
+  use seq.Seq
+  use import seq.Reverse as SR
+  use seq.OfList
+
+  type t 'a = {
+          mutable front : list 'a;
+          mutable rear : list 'a;
+          mutable size : int;
+    ghost mutable view : seq 'a;
+  } invariant { size = length view }
+    invariant { front = Nil -> rear = Nil }
+    invariant { view == front ++ reverse rear }
+    by { front = Nil; rear = Nil; size = 0; view = Seq.empty }
+
+  predicate empty (t: t 'a)
+  = t.view == Seq.empty
+
+  predicate not_empty (t: t 'a)
+  = t.view <> Seq.empty
+
+  let create () : t 'a
+    ensures { empty result }
+  = { front = Nil; rear = Nil;
+      size = 0; view = Seq.empty }
+
+  let function is_empty (q: t 'a) : bool
+    ensures { result <-> empty q }
+  = q.size = 0
+
+  let push (x: 'a) (q: t 'a) : unit
+    ensures { q.view = snoc (old q.view) x }
+    ensures { not_empty q }
+  = if is_empty q then
+      q.front <- Cons x Nil
+    else q.rear <- Cons x q.rear;
+    q.size <- q.size + 1;
+    q.view <- snoc q.view x
+
+  let rec lemma rev_of_list_commut (l: list 'a)
+    ensures { of_list (Reverse.reverse l) == SR.reverse (of_list l) }
+    variant { l }
+  = match l with
+    | Nil -> ()
+    | Cons _ xs -> rev_of_list_commut xs
+    end
+
+  let pop (q: t 'a) : 'a
+    requires { not_empty q }
+    ensures  { cons result q.view == (old q).view }
+  = let x =
+      match q.front with
+      | Nil -> absurd
+      | Cons x Nil ->
+          q.front <- reverse q.rear;
+          q.rear <- Nil;
+          x
+      | Cons x f ->
+          q.front <- f;
+          x
+      end in
+    q.view <- q.view[1 ..];
+    q.size <- q.size - 1;
+    x
+
+  let transfer (q1 q2: t 'a)
+    ensures { empty q1 }
+    ensures { q2.view = (old q2.view) ++ (old q1.view) }
+  = while not is_empty q1 do
+      variant { length q1.view }
+      invariant { q1.size = length q1.view /\
+                  q2.size = length q2.view }
+      invariant { (q1.front = Nil -> q1.rear = Nil) /\
+                  (q2.front = Nil -> q2.rear = Nil) }
+      invariant { q1.view == q1.front ++ reverse q1.rear /\
+                  q2.view == q2.front ++ reverse q2.rear }
+      invariant { q2.view ++ q1.view = (old q2).view ++ (old q1).view }
+      push (pop q1) q2
+    done
+
+end
