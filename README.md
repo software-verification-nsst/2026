@@ -109,4 +109,4 @@ websites:
 | 10 | 24 Nov | Separation Logic: Data Structures | [Lecture 10 (slides)](lecture10.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
 | 10 | 24 Nov, 26 Nov | Exercises on Data Structures in Separation Logic |  | [Lab 10 (.pdf)](lab10/lab10.pdf) <br> [Extra Exercise on Data Structures (2023-2024 Handout 3)](lab10/cvs_2324_handout3.pdf) <br> [Queue Data Structure](lab10/Queue.java) <br> [Solutions (.java)](lab10/CounterSolution.java) |
 | 11 | 9 Dec | Separation Logic: Concurrency | [Lecture 11 (slides)](lecture11.pdf) <!-- <br> [Lecture Notes](notes_sorting_searching.pdf) -->| |
-| 11 | 3 Dec, 9 Dec | Exercises on Concurrency in Separation Logic |  | [Lab 11 (.pdf)](lab11/lab11.pdf) <br> [Stack.java](lab11/Stack.java) <br> [CQueue.java](lab11/CQueue.java) |
+| 11 | 3 Dec, 9 Dec | Exercises on Concurrency in Separation Logic |  | [Lab 11 (.pdf)](lab11/lab11.pdf) <br> [Stack.java](lab11/Stack.java) <br> [CQueue.java](lab11/CQueue.java) <br> [Solutions (.zip)](lab11/lab11_solutions.zip) |
